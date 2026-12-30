@@ -809,4 +809,54 @@
     })();
   </script>
 </body>
+  <script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import { getAuth, signInWithPhoneNumber, RecaptchaVerifier } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+
+// ඔයාගේ firebaseConfig මෙතනට දාන්න
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_AUTH_DOMAIN",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_STORAGE_BUCKET",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+// Recaptcha සැකසුම
+window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+  'size': 'invisible'
+});
+
+let confirmationResult;
+
+// OTP යැවීම
+document.getElementById('send-otp-btn').addEventListener('click', () => {
+  const phoneNumber = document.getElementById('phone-number').value;
+  const appVerifier = window.recaptchaVerifier;
+
+  signInWithPhoneNumber(auth, phoneNumber, appVerifier)
+    .then((result) => {
+      confirmationResult = result;
+      alert("OTP එක එව්වා!");
+    }).catch((error) => {
+      console.error("දෝෂයක් ඇතිවිය:", error);
+    });
+});
+
+// OTP සත්‍යාපනය
+document.getElementById('verify-otp-btn').addEventListener('click', () => {
+  const code = document.getElementById('otp-code').value;
+
+  confirmationResult.confirm(code).then((result) => {
+    const user = result.user;
+    alert("සාර්ථකව ලොග් විය!");
+  }).catch((error) => {
+    console.error("වැරදි OTP අංකයක්:", error);
+  });
+});
+</script>
 </html>
