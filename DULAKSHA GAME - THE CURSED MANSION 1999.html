@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DULAKSHA GAME | THE CURSED MANSION: 1999</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #030406;
+      color: #eee;
+      font-family: Georgia, serif;
+      overflow: hidden;
+    }
+    #game { position: fixed; inset: 0; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .panel {
+      position: fixed;
+      inset: 0;
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse, #17191cdd, #020304f7);
+    }
+    .box {
+      width: min(92vw, 570px);
+      max-height: 94vh;
+      overflow: auto;
+      padding: 25px 22px;
+      border: 1px solid #88704d;
+      background: #080a0eee;
+      text-align: center;
+      box-shadow: 0 0 55px #7c111144;
+    }
+    .brand {
+      font-weight: bold;
+      letter-spacing: 5px;
+      color: #e7d5ad;
+      font-size: clamp(27px, 6vw, 42px);
+      text-shadow: 0 0 18px #8e161c;
+    }
+    .sub {
+      font: 12px Arial;
+      letter-spacing: 3px;
+      color: #aaa;
+      margin: 10px 0 18px;
+    }
+    .title {
+      font-size: clamp(19px, 4vw, 27px);
+      letter-spacing: 2px;
+      margin: 12px 0;
+      color: #eee;
+    }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      background: #111;
+      color: white;
+      border: 1px solid #66563e;
+      font-size: 16px;
+      text-align: center;
+      margin: 4px 0 10px;
+    }
+    .consent-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      font: 12px Arial;
+      color: #cbbd9f;
+      margin: 10px 0 14px;
+    }
+    .consent-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    button {
+      background: #74151b;
+      color: #fff;
+      border: 1px solid #b78c62;
+      padding: 13px 18px;
+      margin: 7px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+    button:active { transform: scale(.97); }
+    .hint {
+      font: 12px Arial;
+      color: #aaa;
+      line-height: 1.6;
+      margin-top: 13px;
+    }
+    .fieldlabel {
+      display: block;
+      text-align: left;
+      font: 12px Arial;
+      color: #cbbd9f;
+      margin: 8px 0 2px;
+    }
+    #hud {
+      display: none;
+      position: fixed;
+      z-index: 3;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      font: 13px Arial;
+      text-shadow: 0 2px 5px #000;
+      pointer-events: none;
+    }
+    #brandmark {
+      font: bold 12px Arial;
+      letter-spacing: 2px;
+      color: #e0c58b;
+    }
+    #stats {
+      display: flex;
+      gap: 13px;
+      flex-wrap: wrap;
+      margin-top: 7px;
+    }
+    #message {
+      position: fixed;
+      z-index: 4;
+      top: 22%;
+      left: 0;
+      right: 0;
+      text-align: center;
+      color: #f1d9b1;
+      font: bold 18px Arial;
+      text-shadow: 0 2px 8px #000;
+      pointer-events: none;
+    }
+    #formError {
+      color: #ff6b6b;
+      font: bold 13px Arial;
+      margin: 6px 0 10px;
+      min-height: 18px;
+    }
+    #controls {
+      display: none;
+      position: fixed;
+      z-index: 5;
+      bottom: 17px;
+      left: 14px;
+      right: 14px;
+      justify-content: space-between;
+      align-items: end;
+      pointer-events: none;
+    }
+    .pad {
+      width: 116px;
+      height: 116px;
+      border: 1px solid #ffffff55;
+      border-radius: 50%;
+      background: #10182088;
+      position: relative;
+      pointer-events: auto;
+      touch-action: none;
+    }
+    .pad:after {
+      content: "";
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      left: 36px;
+      top: 36px;
+      border-radius: 50%;
+      background: #ffffff35;
+      border: 1px solid #ffffff66;
+    }
+    .actions {
+      display: flex;
+      gap: 7px;
+      pointer-events: auto;
+    }
+    .actions button {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      padding: 3px;
+      margin: 0;
+      background: #24191acc;
+      font-size: 9px;
+    }
+    #cross {
+      position: fixed;
+      display: none;
+      z-index: 3;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      color: #ffffff99;
+      font: 20px Arial;
+      pointer-events: none;
+    }
+    #help {
+      position: fixed;
+      z-index: 3;
+      bottom: 9px;
+      left: 50%;
+      transform: translateX(-50%);
+      font: 11px Arial;
+      color: #ddd9;
+      text-shadow: 0 2px 4px black;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    #soundToggle {
+      position: fixed;
+      z-index: 6;
+      right: 12px;
+      top: 12px;
+      display: none;
+      font: 11px Arial;
+      padding: 9px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D Game Canvas Container -->
+  <div id="game"></div>
+
+  <!-- In-Game HUD -->
+  <div id="hud">
+    <div id="brandmark">DULAKSHA GAME</div>
+    <div id="stats">
+      <span id="level">LEVEL 1 / 100</span>
+      <span id="health">SANITY 100</span>
+      <span id="items">RELICS 0/1</span>
+      <span id="goal">Find the lost relic</span>
+    </div>
+  </div>
+
+  <!-- Messages, Crosshair, Sound Toggle, Help -->
+  <div id="message"></div>
+  <div id="cross">+</div>
+  <button id="soundToggle">SOUND: ON</button>
+  <div id="help"></div>
+
+  <!-- START / REGISTRATION PANEL -->
+  <div id="start" class="panel">
+    <div class="box">
+      <div class="brand">DULAKSHA GAME</div>
+      <div id="production" class="sub">A DULAKSHA GAME PRODUCTION</div>
+      <div class="title">THE CURSED MANSION: 1999</div>
+      <div id="tagline" class="hint" style="margin-top:0">A dark place remembers every visitor.</div>
+
+      <label id="languageLabel" class="fieldlabel" for="language">LANGUAGE</label>
+      <select id="language">
+        <option value="en">English</option>
+        <option value="si">සිංහල</option>
+      </select>
+
+      <label id="nameLabel" class="fieldlabel" for="player">PLAYER NAME</label>
+      <input id="player" type="text" placeholder="ENTER YOUR NAME" maxlength="30" />
+
+      <label id="phoneLabel" class="fieldlabel" for="phone">PHONE NUMBER</label>
+      <input id="phone" type="tel" placeholder="07XXXXXXXX" maxlength="15" />
+
+      <label id="ageLabel" class="fieldlabel" for="age">AGE</label>
+      <input id="age" type="number" placeholder="ENTER YOUR AGE" min="1" max="120" />
+
+      <label class="consent-row">
+        <input id="consent" type="checkbox" />
+        <span id="consentLabel">I agree to register my details to play this game.</span>
+      </label>
+
+      <div id="formError" role="alert"></div>
+
+      <button id="startBtn">START GAME</button>
+
+      <div id="instructions" class="hint"></div>
+    </div>
+  </div>
+
+  <!-- END / GAME OVER PANEL -->
+  <div id="end" class="panel" style="display:none">
+    <div class="box">
+      <div class="brand">DULAKSHA GAME</div>
+      <div id="endTitle" class="title">CHAPTER COMPLETE</div>
+      <div id="endText" class="hint"></div>
+      <button id="again">PLAY AGAIN</button>
+    </div>
+  </div>
+
+  <!-- MOBILE CONTROLS -->
+  <div id="controls">
+    <div id="pad" class="pad"></div>
+    <div class="actions">
+      <button id="pulse">LIGHT<br>PULSE</button>
+      <button id="use">INTERACT</button>
+    </div>
+  </div>
+
+  <!-- Three.js Library (r128) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      let lang = 'en', audioCtx = null, master = null, ambientTimer = null, soundOn = true;
+
+      // Bilingual dictionary for English and Sinhala
+      const words = {
+        en: {
+          production: 'A DULAKSHA GAME PRODUCTION',
+          tagline: 'A dark place remembers every visitor.',
+          language: 'LANGUAGE',
+          name: 'PLAYER NAME',
+          placeholder: 'ENTER YOUR NAME',
+          phone: 'PHONE NUMBER',
+          phonePlaceholder: '07XXXXXXXX',
+          age: 'AGE',
+          agePlaceholder: 'ENTER YOUR AGE',
+          consent: 'I agree to register my details to play this game.',
+          errName: 'Please enter your name.',
+          errPhone: 'Please enter a valid phone number.',
+          errAge: 'Please enter a valid age (1-120).',
+          errConsent: 'Please accept the registration consent.',
+          start: 'START GAME',
+          instructions: 'Mobile: left pad to move · drag the right side to look · buttons to interact.<br>Desktop: WASD · mouse to look · E interact · F light pulse · Shift run.<br>Explore, collect relics, avoid the shadow and escape each chapter.',
+          level: 'LEVEL',
+          sanity: 'SANITY',
+          relics: 'RELICS',
+          find: 'Find the lost relic',
+          exit: 'Find the exit',
+          road: 'Reach the road marker',
+          pulse: 'LIGHT<br>PULSE',
+          interact: 'INTERACT',
+          soundOn: 'SOUND: ON',
+          soundOff: 'SOUND: OFF',
+          welcome: 'WELCOME TO DULAKSHA GAME, ',
+          recovered: 'A lost relic has been recovered.',
+          sealed: 'The gate is sealed. Find ',
+          more: ' more relic(s).',
+          search: 'Search the rooms for glowing relics.',
+          noCharges: 'No light charges left.',
+          recoil: 'The shadow recoils from the light!',
+          light: 'The light briefly cuts through the darkness.',
+          roadMsg: 'THE ESCAPE ROAD — reach the glowing gate',
+          chapter: 'LEVEL ',
+          complete: 'YOU ESCAPED THE CURSE',
+          lost: 'THE SHADOW FOUND YOU',
+          winText: 'Congratulations ',
+          winEnd: '. You completed all 100 levels. THANK YOU FOR PLAYING DULAKSHA GAME.',
+          loseText: 'Your journey ends here. Restart to enter the mansion again.',
+          playAgain: 'PLAY AGAIN',
+          chapters: ['THE MANSION','SECRET ROOMS','THE OLD WING','THE BASEMENT','THE FORGOTTEN CHAPEL','THE GARDEN','THE FOREST ROAD','THE ESCAPE ROUTE','THE LAST NIGHT','THE FINAL CURSE']
+        },
+        si: {
+          production: 'දුලක්ෂ ගේම් නිෂ්පාදනයක්',
+          tagline: 'අඳුරු තැනක් තමන් වෙත පැමිණෙන හැම කෙනෙක්ම මතක තබා ගනී.',
+          language: 'භාෂාව තෝරන්න',
+          name: 'ක්‍රීඩකයාගේ නම',
+          placeholder: 'ඔබේ නම ඇතුළත් කරන්න',
+          phone: 'දුරකථන අංකය',
+          phonePlaceholder: '07XXXXXXXX',
+          age: 'වයස',
+          agePlaceholder: 'ඔබේ වයස ඇතුළත් කරන්න',
+          consent: 'මෙම ක්‍රීඩාව ක්‍රීඩා කිරීමට මගේ තොරතුරු ලියාපදිංචි කිරීමට මම එකඟ වෙමි.',
+          errName: 'කරුණාකර ඔබේ නම ඇතුළත් කරන්න.',
+          errPhone: 'කරුණාකර නිවැරදි දුරකථන අංකයක් ඇතුළත් කරන්න.',
+          errAge: 'කරුණාකර නිවැරදි වයසක් ඇතුළත් කරන්න (1-120).',
+          errConsent: 'කරුණාකර ලියාපදිංචි වීමට එකඟතාවය ලබා දෙන්න.',
+          start: 'ක්‍රීඩාව ආරම්භ කරන්න',
+          instructions: 'ජංගම දුරකථනය: වම් පැත්තේ පාලකයෙන් ගමන් කරන්න · දකුණු පැත්ත ඇද කැමරාව හරවන්න · බොත්තම් භාවිතයෙන් ක්‍රියා කරන්න.<br>පරිගණකය: WASD — ගමන් කරන්න · මවුසය — බලන දිශාව හරවන්න · E — ක්‍රියා කරන්න · F — ආලෝකය යොදන්න · Shift — වේගයෙන් දුවන්න.<br>කාමර සොයන්න, පුරාවස්තු එකතු කරන්න, සෙවණැල්ලෙන් බේරී පිටවීම සොයාගන්න.',
+          level: 'මට්ටම',
+          sanity: 'මානසික ශක්තිය',
+          relics: 'පුරාවස්තු',
+          find: 'නැතිවූ පුරාවස්තුව සොයන්න',
+          exit: 'පිටවීම සොයන්න',
+          road: 'මාර්ගයේ සලකුණට යන්න',
+          pulse: 'ආලෝක<br>තරංගය',
+          interact: 'ක්‍රියා කරන්න',
+          soundOn: 'ශබ්දය: ක්‍රියාත්මකයි',
+          soundOff: 'ශබ්දය: අක්‍රියයි',
+          welcome: 'දුලක්ෂ ගේම් වෙත සාදරයෙන් පිළිගනිමු, ',
+          recovered: 'නැතිවූ පුරාවස්තුවක් සොයාගත්තා.',
+          sealed: 'දොරටුව තවමත් වසා ඇත. තවත් පුරාවස්තු ',
+          more: 'ක් සොයාගන්න.',
+          search: 'දිලිසෙන පුරාවස්තු සොයා කාමර පරීක්ෂා කරන්න.',
+          noCharges: 'ආලෝක බලය අවසන්.',
+          recoil: 'සෙවණැල්ල ආලෝකයෙන් පසුබසී!',
+          light: 'ආලෝකය අඳුර මොහොතකට දුරු කරයි.',
+          roadMsg: 'පලායන මාර්ගය — දිලිසෙන දොරටුව වෙත යන්න',
+          chapter: 'මට්ටම ',
+          complete: 'ඔබ ශාපයෙන් ගැලවුණා',
+          lost: 'සෙවණැල්ල ඔබව සොයාගත්තා',
+          winText: 'සුබ පැතුම් ',
+          winEnd: '. ඔබ මට්ටම් 100ම සම්පූර්ණ කළා. DULAKSHA GAME සමඟ ක්‍රීඩා කළාට ස්තුතියි.',
+          loseText: 'ඔබේ ගමන මෙතැනින් අවසන්. නැවත ආරම්භ කර මන්දිරයට ඇතුළු වන්න.',
+          playAgain: 'නැවත ක්‍රීඩා කරන්න',
+          chapters: ['ශාපලත් මන්දිරය','රහස් කාමර','පැරණි කොටස','යටි මහල','අමතක වූ දේවස්ථානය','උද්‍යානය','වනාන්තර මාර්ගය','පලායන මාර්ගය','අවසන් රාත්‍රිය','අවසන් ශාපය']
+        }
+      };
+
+      const t = k => words[lang][k];
+
+      // Update UI labels dynamically when language changes
+      function applyLanguage() {
+        lang = $('language').value;
+        document.documentElement.lang = lang;
+        $('production').textContent = t('production');
+        $('tagline').textContent = t('tagline');
+        $('languageLabel').textContent = t('language');
+        $('nameLabel').textContent = t('name');
+        $('player').placeholder = t('placeholder');
+        $('phoneLabel').textContent = t('phone');
+        $('phone').placeholder = t('phonePlaceholder');
+        $('ageLabel').textContent = t('age');
+        $('age').placeholder = t('agePlaceholder');
+        $('consentLabel').textContent = t('consent');
+        $('startBtn').textContent = t('start');
+        $('instructions').innerHTML = t('instructions');
+        $('pulse').innerHTML = t('pulse');
+        $('use').textContent = t('interact');
+        $('again').textContent = t('playAgain');
+        $('soundToggle').textContent = soundOn ? t('soundOn') : t('soundOff');
+        $('formError').textContent = '';
+        hud();
+      }
+
+      // Game State
+      let scene, camera, renderer, clock, ghost, items = [], keys = {}, running = false,
+          level = 1, sanity = 100, charges = 3, got = 0, need = 1,
+          playerName = "Player", playerPhone = "", playerAge = 0,
+          yaw = Math.PI, pitch = 0, move = { x: 0, y: 0 }, player = { x: 0, z: 7 },
+          ghostSpeed = .72, chapter = 0, carMode = false, carSpeed = 0, carGroup;
+
+      function msg(s) {
+        $('message').textContent = s;
+        playTone(420, .09, .035);
+        setTimeout(() => { if ($('message').textContent === s) $('message').textContent = ''; }, 2300);
+      }
+
+      function hud() {
+        if (!$('level')) return;
+        $('level').textContent = `${t('level')} ${level} / 100`;
+        $('health').textContent = `${t('sanity')} ${Math.max(0, Math.round(sanity))}`;
+        $('items').textContent = `${t('relics')} ${got}/${need}`;
+        $('goal').textContent = got < need ? t('find') : (carMode ? t('road') : t('exit'));
+      }
+
+      // Web Audio API Sound Synthesizer
+      function initAudio() {
+        if (!soundOn) return;
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          if (!master) {
+            master = audioCtx.createGain();
+            master.gain.value = .22;
+            master.connect(audioCtx.destination);
+            startAmbience();
+          }
+        } catch (e) {}
+      }
+
+      function playTone(freq, duration = .25, volume = .12, type = 'sine') {
+        if (!soundOn) return;
+        try {
+          initAudio();
+          let o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = type;
+          o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          o.frequency.exponentialRampToValueAtTime(Math.max(35, freq * .55), audioCtx.currentTime + duration);
+          g.gain.setValueAtTime(volume, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + duration);
+          o.connect(g); g.connect(master); o.start(); o.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      function startAmbience() {
+        if (!audioCtx || ambientTimer) return;
+        let drone = audioCtx.createOscillator(), gain = audioCtx.createGain(), filter = audioCtx.createBiquadFilter();
+        drone.type = 'sawtooth'; drone.frequency.value = 48;
+        filter.type = 'lowpass'; filter.frequency.value = 115;
+        gain.gain.value = .10;
+        drone.connect(filter); filter.connect(gain); gain.connect(master); drone.start();
+        ambientTimer = { stop: () => { try { drone.stop(); } catch (e) {} } };
+      }
+
+      function soundToggle() {
+        soundOn = !soundOn;
+        if (soundOn) initAudio();
+        else if (master) master.gain.value = 0;
+        if (master && soundOn) master.gain.value = .22;
+        $('soundToggle').textContent = soundOn ? t('soundOn') : t('soundOff');
+      }
+
+      // 3D Geometry Helpers
+      function mat(color, rough = .9, em = 0) {
+        return new THREE.MeshStandardMaterial({ color, roughness: rough, emissive: em });
+      }
+
+      function addBox(x, y, z, w, h, d, material) {
+        let m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+        m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+        scene.add(m); return m;
+      }
+
+      // Initialize Three.js Scene
+      function setup() {
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x030507);
+        scene.fog = new THREE.FogExp2(0x05070a, .038);
+        camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, .1, 120);
+        renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(innerWidth, innerHeight);
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        $('game').innerHTML = '';
+        $('game').appendChild(renderer.domElement);
+        scene.add(new THREE.HemisphereLight(0x778399, 0x090609, .55));
+        let moon = new THREE.DirectionalLight(0x9aaac4, .65);
+        moon.position.set(-5, 10, 4); moon.castShadow = true; scene.add(moon);
+        camera.add(new THREE.PointLight(0xffd7a0, 1.5, 10));
+        scene.add(camera);
+        buildLevel();
+        clock = new THREE.Clock();
+        renderer.domElement.addEventListener('click', () => {
+          if (running && innerWidth > 700) renderer.domElement.requestPointerLock?.();
+        });
+      }
+
+      // Build Level Architecture, Relics, Ghosts, Trees & Car Mode
+      function buildLevel() {
+        const old = [];
+        scene.traverse(o => { if (o !== scene && o !== camera && !o.isLight) old.push(o); });
+        old.forEach(o => { if (o.parent) o.parent.remove(o); });
+        scene.fog = new THREE.FogExp2(chapter >= 6 ? 0x10131a : 0x05070a, chapter >= 6 ? .025 : .04);
+        const floorMat = mat(chapter >= 6 ? 0x202a24 : 0x25211e),
+              wallMat = mat(chapter >= 6 ? 0x18221c : 0x282426),
+              wood = mat(0x49362b),
+              glow = mat(0x9acbe2, .4, 0x244e70);
+        addBox(0, -.2, 0, 26, .4, 24, floorMat);
+        addBox(0, 2, -12, 26, 4, .5, wallMat);
+        addBox(0, 2, 12, 26, 4, .5, wallMat);
+        addBox(-13, 2, 0, .5, 4, 24, wallMat);
+        addBox(13, 2, 0, .5, 4, 24, wallMat);
+        let variant = level % 5;
+        for (let i = 0; i < 5; i++) {
+          let z = -8 + i * 4.2, x = (i % 2 ? 1 : -1) * (3 + (variant % 3));
+          addBox(x, 1.7, z, .35, 3.4, 3.2, wallMat);
+        }
+        for (let i = 0; i < 6; i++) {
+          let x = -9 + i * 3.5, z = (i % 2 ? 7 : -7);
+          addBox(x, .55, z, 1.7, 1.1, .9, wood);
+        }
+        for (let i = 0; i < 10; i++) {
+          let light = new THREE.PointLight(i % 2 ? 0x8d2029 : 0xffb66a, .5, 5);
+          light.position.set(Math.sin(i * 4) * 10, 1.5, Math.cos(i * 3) * 9);
+          scene.add(light);
+        }
+        if (chapter >= 5) {
+          for (let i = 0; i < 22; i++) {
+            let x = Math.sin(i * 13) * 10, z = Math.cos(i * 7) * 10;
+            addBox(x, 1.7, z, .45, 3.4, .45, mat(0x201b16));
+            let crown = new THREE.Mesh(new THREE.ConeGeometry(1.8, 3, 7), mat(0x101c17));
+            crown.position.set(x, 3.7, z); scene.add(crown);
+          }
+        }
+        let gate = addBox(0, 1.5, -11.55, 2.4, 3, .25, mat(0x301a17, .8, 0x210400));
+        gate.userData.exit = true;
+        items = []; got = 0; need = 1 + Math.floor((level - 1) / 20) % 3;
+        for (let i = 0; i < need; i++) {
+          let x = ((i * 7 + level * 3) % 17) - 8, z = ((i * 11 + level * 5) % 16) - 8;
+          if (Math.abs(z) < 3) z += 4;
+          let relic = new THREE.Mesh(new THREE.OctahedronGeometry(.34, 0), glow.clone());
+          relic.position.set(x, .8, z); relic.userData.relic = true;
+          scene.add(relic); items.push(relic);
+        }
+        ghost = new THREE.Group();
+        let gmat = new THREE.MeshStandardMaterial({ color: 0xd8d9e1, transparent: true, opacity: .75, emissive: 0x263344, roughness: .25 });
+        let body = new THREE.Mesh(new THREE.ConeGeometry(.68, 2.4, 12), gmat);
+        body.position.y = 1.2; ghost.add(body);
+        let head = new THREE.Mesh(new THREE.SphereGeometry(.42, 16, 12), gmat);
+        head.position.y = 2.4; ghost.add(head);
+        for (let x of [-.16, .16]) {
+          let eye = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff1d28 }));
+          eye.position.set(x, 2.45, .35); ghost.add(eye);
+        }
+        ghost.position.set(-9, 0, -9); scene.add(ghost);
+        player.x = 0; player.z = 8; camera.position.set(0, 1.7, 8); yaw = Math.PI; pitch = 0;
+        if (chapter >= 8) {
+          for (let i = 0; i < 2; i++) {
+            let clone = ghost.clone(); clone.position.set(i ? 9 : -9, 0, i ? 8 : -8); scene.add(clone);
+          }
+        }
+        carMode = level >= 81;
+        if (carMode) {
+          let chassis = addBox(0, .8, 7, 2.2, .7, 4, mat(0x252b30, .4)),
+              cabin = addBox(0, 1.45, 7, 1.7, .8, 1.8, mat(0x101a20, .3));
+          carGroup = new THREE.Group(); carGroup.add(chassis.clone(), cabin.clone());
+          scene.add(carGroup); msg(t('roadMsg'));
+        }
+      }
+
+      function advance() {
+        if (level >= 100) { finish(true); return; }
+        level++; chapter = Math.floor((level - 1) / 10);
+        ghostSpeed = .72 + level * .009;
+        charges = Math.min(8, charges + 1);
+        sanity = Math.min(100, sanity + 12);
+        buildLevel(); hud();
+        msg(`${t('chapter')} ${level} — ${t('chapters')[chapter]}`);
+      }
+
+      function finish(win) {
+        running = false;
+        $('end').style.display = 'flex';
+        $('endTitle').textContent = win ? t('complete') : t('lost');
+        $('endText').textContent = win ? `${t('winText')}${playerName}${t('winEnd')}` : t('loseText');
+        playTone(win ? 660 : 95, 1, .15, win ? 'sine' : 'sawtooth');
+      }
+
+      function interact() {
+        if (!running) return;
+        let found = -1;
+        for (let i = 0; i < items.length; i++) {
+          if (Math.hypot(items[i].position.x - player.x, items[i].position.z - player.z) < 1.8) {
+            found = i; break;
+          }
+        }
+        if (found >= 0) {
+          scene.remove(items[found]); items.splice(found, 1); got++;
+          msg(t('recovered')); playTone(740, .4, .12); hud(); return;
+        }
+        if (Math.hypot(player.x, player.z + 11) < 2.6) {
+          if (got >= need) advance();
+          else msg(`${t('sealed')}${need - got}${t('more')}`);
+        } else msg(t('search'));
+      }
+
+      function pulse() {
+        if (!running || charges <= 0) { msg(t('noCharges')); return; }
+        charges--;
+        let d = Math.hypot(ghost.position.x - player.x, ghost.position.z - player.z);
+        if (d < 7) {
+          ghost.position.x += (ghost.position.x - player.x) * 1.15;
+          ghost.position.z += (ghost.position.z - player.z) * 1.15;
+          msg(t('recoil')); playTone(180, .5, .2, 'square');
+        } else {
+          msg(t('light')); playTone(520, .35, .13);
+        }
+        hud();
+      }
+
+      function movePlayer(dt) {
+        let f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) - move.y,
+            s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + move.x,
+            l = Math.hypot(f, s);
+        if (l > 1) { f /= l; s /= l; }
+        let speed = (keys.ShiftLeft || keys.ShiftRight) ? 5 : 3.1;
+        if (carMode) {
+          carSpeed += (f > 0 ? 2.3 : f < 0 ? -2.3 : 0) * dt;
+          carSpeed *= .985;
+          carSpeed = Math.max(-2, Math.min(9, carSpeed));
+          yaw -= s * dt * .8;
+          player.x += Math.sin(yaw) * carSpeed * dt;
+          player.z -= Math.cos(yaw) * carSpeed * dt;
+        } else {
+          player.x += (Math.sin(yaw) * f + Math.cos(yaw) * s) * speed * dt;
+          player.z += (-Math.cos(yaw) * f + Math.sin(yaw) * s) * speed * dt;
+        }
+        player.x = Math.max(-11.5, Math.min(11.5, player.x));
+        player.z = Math.max(-10.5, Math.min(10.5, player.z));
+        camera.position.set(player.x, carMode ? 2.5 : 1.7, player.z);
+        camera.rotation.order = 'YXZ';
+        camera.rotation.y = yaw;
+        camera.rotation.x = pitch;
+      }
+
+      function animate() {
+        if (!running) return;
+        requestAnimationFrame(animate);
+        let dt = Math.min(clock.getDelta(), .04);
+        movePlayer(dt);
+        items.forEach(i => {
+          i.rotation.y += dt * 1.5;
+          i.position.y = .8 + Math.sin(performance.now() * .002 + i.position.x) * .1;
+        });
+        let dx = player.x - ghost.position.x, dz = player.z - ghost.position.z, d = Math.hypot(dx, dz);
+        ghost.position.x += dx / (d || 1) * ghostSpeed * (carMode ? 1.15 : 1) * dt;
+        ghost.position.z += dz / (d || 1) * ghostSpeed * (carMode ? 1.15 : 1) * dt;
+        ghost.lookAt(player.x, 1, player.z);
+        if (d < 1.35) {
+          sanity -= dt * (carMode ? 7 : 12);
+          hud();
+          if (sanity <= 0) finish(false);
+        }
+        if (carMode && player.z < -9 && got >= need) advance();
+        renderer.render(scene, camera);
+      }
+
+      // Inline validation message display (replaces alert())
+      function showError(text) {
+        $('formError').textContent = text;
+      }
+
+      function start() {
+        const name = $('player').value.trim();
+        const phone = $('phone').value.trim();
+        const age = Number($('age').value);
+
+        if (!name) { showError(t('errName')); return; }
+        if (!/^[0-9+\s-]{7,15}$/.test(phone)) { showError(t('errPhone')); return; }
+        if (!Number.isInteger(age) || age < 1 || age > 120) { showError(t('errAge')); return; }
+        if (!$('consent').checked) { showError(t('errConsent')); return; }
+
+        showError('');
+        playerName = name;
+        playerPhone = phone;
+        playerAge = age;
+
+        // Log registration details (ready for Firebase integration)
+        console.log('Player registered:', { playerName, playerPhone, playerAge });
+
+        $('start').style.display = 'none';
+        $('hud').style.display = 'block';
+        $('cross').style.display = 'block';
+        $('controls').style.display = 'flex';
+        $('soundToggle').style.display = 'block';
+        $('help').textContent = lang === 'si'
+          ? 'DULAKSHA GAME · WASD / ස්පර්ශය · E ක්‍රියා කරන්න · F ආලෝකය'
+          : 'DULAKSHA GAME · WASD / TOUCH · E INTERACT · F LIGHT';
+
+        initAudio();
+        setup();
+        running = true;
+        msg(`${t('welcome')}${playerName.toUpperCase()}`);
+        hud();
+        animate();
+      }
+
+      // Event Listeners
+      $('language').addEventListener('change', applyLanguage);
+      $('startBtn').onclick = start;
+      $('again').onclick = () => location.reload();
+      $('pulse').onclick = pulse;
+      $('use').onclick = interact;
+      $('soundToggle').onclick = soundToggle;
+
+      document.addEventListener('keydown', e => {
+        keys[e.code] = true;
+        if (e.code === 'KeyE') interact();
+        if (e.code === 'KeyF') pulse();
+      });
+      document.addEventListener('keyup', e => keys[e.code] = false);
+
+      const pad = $('pad');
+      pad.addEventListener('pointerdown', e => { pad.setPointerCapture(e.pointerId); padMove(e); });
+      pad.addEventListener('pointermove', e => { if (e.buttons) padMove(e); });
+      pad.addEventListener('pointerup', () => move = { x: 0, y: 0 });
+      pad.addEventListener('pointercancel', () => move = { x: 0, y: 0 });
+
+      function padMove(e) {
+        let r = pad.getBoundingClientRect();
+        move = {
+          x: Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (r.width / 2))),
+          y: Math.max(-1, Math.min(1, (e.clientY - r.top - r.height / 2) / (r.height / 2)))
+        };
+      }
+
+      let look = null;
+      document.addEventListener('touchstart', e => {
+        let t0 = e.changedTouches[0];
+        if (t0.clientX > innerWidth * .42) look = { x: t0.clientX, y: t0.clientY, id: t0.identifier };
+      }, { passive: true });
+      document.addEventListener('touchmove', e => {
+        if (!look) return;
+        for (let t0 of e.changedTouches) {
+          if (t0.identifier === look.id) {
+            yaw -= (t0.clientX - look.x) * .006;
+            pitch = Math.max(-1.1, Math.min(1.1, pitch - (t0.clientY - look.y) * .006));
+            look = { x: t0.clientX, y: t0.clientY, id: t0.identifier };
+          }
+        }
+      }, { passive: true });
+      document.addEventListener('touchend', e => {
+        for (let t0 of e.changedTouches) if (look && t0.identifier === look.id) look = null;
+      }, { passive: true });
+
+      document.addEventListener('mousemove', e => {
+        if (document.pointerLockElement === $('game').querySelector('canvas')) {
+          yaw -= e.movementX * .002;
+          pitch = Math.max(-1.1, Math.min(1.1, pitch - e.movementY * .002));
+        }
+      });
+
+      addEventListener('resize', () => {
+        if (camera && renderer) {
+          camera.aspect = innerWidth / innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(innerWidth, innerHeight);
+        }
+      });
+
+      applyLanguage();
+    })();
+  </script>
+</body>
+</html>
